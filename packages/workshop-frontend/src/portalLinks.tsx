@@ -53,7 +53,6 @@ const ADMIN_SECTIONS: Record<string, [Portal, string]> = {
   channels: ['admin', '/channels'],
   formats: ['admin', '/formats'],
   intelligence: ['admin', '/products'],
-  'organization-intelligence': ['admin', '/products'],
   'data-intelligence': ['admin', '/products'],
   'market-intelligence': ['admin', '/products'],
   'process-intelligence': ['admin', '/products'],

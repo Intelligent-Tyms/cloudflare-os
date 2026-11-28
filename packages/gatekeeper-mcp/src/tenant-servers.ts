@@ -111,11 +111,10 @@ export function asCatalogServer(server: TenantServer): CatalogServer {
 
 /**
  * The Tyms app (tyms-apps.ts) on the same host as a server a tenant added, if any. An app takes the
- * place of such a server: Organization and Data Intelligence used to join Jamaa as a company server
- * on `<slug>.organization.tyms.ai` or `<slug>.data.tyms.ai` with the workspace's `tyms-assistant`
- * key, and once the control plane lists the product as an app Jamaa calls it as the person asking
- * instead. The host decides, not the full endpoint: Organization's company server was often its
- * company wiki's `/w/company/mcp`, while the app is the cell's `/mcp`.
+ * place of such a server: Data Intelligence used to join Jamaa as a company server on
+ * `<slug>.data.tyms.ai` with the workspace's `tyms-assistant` key, and once the control plane lists
+ * the product as an app Jamaa calls it as the person asking instead. The host decides, not the
+ * full endpoint: a company server may carry its own path, while the app is the cell's `/mcp`.
  */
 export function appReplacing(server: { endpoint: string }, apps: CatalogServer[]): CatalogServer | undefined {
   const host = hostnameOf(server.endpoint);

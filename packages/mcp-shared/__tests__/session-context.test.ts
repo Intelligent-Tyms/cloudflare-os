@@ -41,7 +41,7 @@ it("sends the extra headers on a tool call, alongside the bearer", async () => {
     return okResult(JSON.parse(String(init.body)).id);
   });
 
-  await withClient({}, account, "https://acme.organization.tyms.ai/w/company/mcp",
+  await withClient({}, account, "https://acme.ops.tyms.ai/w/company/mcp",
     client => client.callTool("search", { q: "expenses" }),
     { headers: { [EXTRA]: "per-session" } });
 
@@ -103,7 +103,7 @@ it("forwards the session context's call options to the host on a read", async ()
   const calls: (WithClientOptions | undefined)[] = [];
   const host = {
     serverName: "Wiki",
-    endpoint: "https://acme.organization.tyms.ai/w/company/mcp",
+    endpoint: "https://acme.ops.tyms.ai/w/company/mcp",
     scope: {},
     findTool: async () => entry,
     recordRead: async () => undefined,
@@ -160,7 +160,7 @@ class ActorFacet extends McpFacetBase<ConnectionEnv, { endpoint: string; scope: 
 
 it("derives the session context once per session from what the Workshop passed", async () => {
   const subject = new ActorFacet({
-    props: { endpoint: "https://acme.organization.tyms.ai/w/company/mcp", scope: {} },
+    props: { endpoint: "https://acme.ops.tyms.ai/w/company/mcp", scope: {} },
     storage: { kv: {} },
   } as never, {});
   const queue = { dup() { return this; } };

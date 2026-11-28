@@ -51,7 +51,7 @@ export type InsecureEnv = {
   MCP_ALLOW_INSECURE?: string;
   /**
    * JSON object mapping a host suffix to the name of a service binding on this Worker, e.g.
-   * `{"organization.tyms.ai":"MCP_HOST_ROUTE_1"}`. A request to that host, or to any subdomain of
+   * `{"ops.tyms.ai":"MCP_HOST_ROUTE_1"}`. A request to that host, or to any subdomain of
    * it, goes through the binding with its URL unchanged; see `hostRoutedFetch`.
    */
   MCP_HOST_ROUTES?: string;
@@ -142,7 +142,7 @@ function parseHostRoutes(env: InsecureEnv): HostRoute[] {
  *
  * Cloudflare sends a Worker's subrequest to a host on its own zone to that host's DNS origin, never
  * to the Worker serving its route, so an MCP server on the same zone as this gatekeeper (a Tyms
- * product such as `<slug>.organization.tyms.ai`, connected as a company server) answers 522 to a
+ * product such as `<slug>.ops.tyms.ai`, connected as a company server) answers 522 to a
  * plain `fetch`. The deployment binds the Worker behind each such zone and names it in
  * `MCP_HOST_ROUTES`. The URL is passed unchanged, since the Worker behind the binding resolves the
  * tenant from the host. The match is made per request, not per operation, so each redirect hop

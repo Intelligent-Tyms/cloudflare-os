@@ -254,7 +254,7 @@ describe("fetchOptions host routes", () => {
     });
   }
 
-  const ROUTES = JSON.stringify({ "organization.tyms.ai": "MCP_HOST_ROUTE_1", "Data.Tyms.AI": "MCP_HOST_ROUTE_2" });
+  const ROUTES = JSON.stringify({ "ops.tyms.ai": "MCP_HOST_ROUTE_1", "Data.Tyms.AI": "MCP_HOST_ROUTE_2" });
 
   it("returns no fetchImpl when no routes are configured", () => {
     expect(fetchOptions({}).fetchImpl).toBeUndefined();
@@ -276,29 +276,29 @@ describe("fetchOptions host routes", () => {
     const { fetchImpl } = fetchOptions({
       MCP_HOST_ROUTES: ROUTES, MCP_HOST_ROUTE_1: binding(org), MCP_HOST_ROUTE_2: binding(data),
     });
-    await fetchImpl!("https://ACME.organization.tyms.ai/w/company/mcp");
-    await fetchImpl!("https://organization.tyms.ai/mcp");
+    await fetchImpl!("https://ACME.ops.tyms.ai/w/company/mcp");
+    await fetchImpl!("https://ops.tyms.ai/mcp");
     await fetchImpl!(new URL("https://acme.data.tyms.ai/mcp"));
     await fetchImpl!(new Request("https://acme.data.tyms.ai/other"));
     // Neither a look-alike that merely ends with the suffix's text nor an unrelated host is routed.
-    await fetchImpl!("https://evilorganization.tyms.ai/mcp");
+    await fetchImpl!("https://evilops.tyms.ai/mcp");
     await fetchImpl!("https://mcp.example.com/mcp");
-    expect(org).toEqual(["https://ACME.organization.tyms.ai/w/company/mcp", "https://organization.tyms.ai/mcp"]);
+    expect(org).toEqual(["https://ACME.ops.tyms.ai/w/company/mcp", "https://ops.tyms.ai/mcp"]);
     expect(data).toEqual(["https://acme.data.tyms.ai/mcp", "https://acme.data.tyms.ai/other"]);
-    expect(global).toEqual(["https://evilorganization.tyms.ai/mcp", "https://mcp.example.com/mcp"]);
+    expect(global).toEqual(["https://evilops.tyms.ai/mcp", "https://mcp.example.com/mcp"]);
   });
 
   it("routes each redirect hop by its own host", async () => {
     const org: string[] = [], global: string[] = [];
     vi.stubGlobal("fetch", async (input: string) => {
       global.push(String(input));
-      return new Response("", { status: 302, headers: { Location: "https://acme.organization.tyms.ai/mcp" } });
+      return new Response("", { status: 302, headers: { Location: "https://acme.ops.tyms.ai/mcp" } });
     });
     const options = fetchOptions({ MCP_HOST_ROUTES: ROUTES, MCP_HOST_ROUTE_1: binding(org) });
     const response = await guardedFetch("https://login.example.com/start", {}, options);
     expect(await response.text()).toBe("routed");
     expect(global).toEqual(["https://login.example.com/start"]);
-    expect(org).toEqual(["https://acme.organization.tyms.ai/mcp"]);
+    expect(org).toEqual(["https://acme.ops.tyms.ai/mcp"]);
   });
 
   it("leaves the SSRF checks in front of a routed host", async () => {
@@ -315,30 +315,30 @@ describe("fetchOptions host routes", () => {
     const global: string[] = [], org: string[] = [];
     platform(global);
     expect(fetchOptions({ MCP_HOST_ROUTES: "{not json" }).fetchImpl).toBeUndefined();
-    expect(fetchOptions({ MCP_HOST_ROUTES: "[\"organization.tyms.ai\"]" }).fetchImpl).toBeUndefined();
+    expect(fetchOptions({ MCP_HOST_ROUTES: "[\"ops.tyms.ai\"]" }).fetchImpl).toBeUndefined();
     expect(fetchOptions({ MCP_HOST_ROUTES: ROUTES }).fetchImpl).toBeUndefined();
     expect(fetchOptions({ MCP_HOST_ROUTES: ROUTES, MCP_HOST_ROUTE_1: "not a binding" }).fetchImpl).toBeUndefined();
 
     // One usable route survives its broken sibling.
     const { fetchImpl } = fetchOptions({
-      MCP_HOST_ROUTES: JSON.stringify({ "organization.tyms.ai": "MCP_HOST_ROUTE_1", "data.tyms.ai": 7, "": "X" }),
+      MCP_HOST_ROUTES: JSON.stringify({ "ops.tyms.ai": "MCP_HOST_ROUTE_1", "data.tyms.ai": 7, "": "X" }),
       MCP_HOST_ROUTE_1: binding(org),
     });
     await fetchImpl!("https://acme.data.tyms.ai/mcp");
-    await fetchImpl!("https://acme.organization.tyms.ai/mcp");
+    await fetchImpl!("https://acme.ops.tyms.ai/mcp");
     expect(global).toEqual(["https://acme.data.tyms.ai/mcp"]);
-    expect(org).toEqual(["https://acme.organization.tyms.ai/mcp"]);
+    expect(org).toEqual(["https://acme.ops.tyms.ai/mcp"]);
   });
 
   it("prefers the most specific suffix", async () => {
     const broad: string[] = [], narrow: string[] = [];
     const { fetchImpl } = fetchOptions({
-      MCP_HOST_ROUTES: JSON.stringify({ "tyms.ai": "BROAD", "eu.organization.tyms.ai": "NARROW" }),
+      MCP_HOST_ROUTES: JSON.stringify({ "tyms.ai": "BROAD", "eu.ops.tyms.ai": "NARROW" }),
       BROAD: binding(broad), NARROW: binding(narrow),
     });
-    await fetchImpl!("https://acme.eu.organization.tyms.ai/mcp");
-    await fetchImpl!("https://acme.organization.tyms.ai/mcp");
-    expect(narrow).toEqual(["https://acme.eu.organization.tyms.ai/mcp"]);
-    expect(broad).toEqual(["https://acme.organization.tyms.ai/mcp"]);
+    await fetchImpl!("https://acme.eu.ops.tyms.ai/mcp");
+    await fetchImpl!("https://acme.ops.tyms.ai/mcp");
+    expect(narrow).toEqual(["https://acme.eu.ops.tyms.ai/mcp"]);
+    expect(broad).toEqual(["https://acme.ops.tyms.ai/mcp"]);
   });
 });

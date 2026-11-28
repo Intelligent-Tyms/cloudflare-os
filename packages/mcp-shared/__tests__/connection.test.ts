@@ -253,24 +253,24 @@ describe("host routes", () => {
     },
   }) as unknown as Fetcher;
   const env = (seen: string[]) => ({
-    MCP_HOST_ROUTES: JSON.stringify({ "organization.tyms.ai": "MCP_HOST_ROUTE_1" }),
+    MCP_HOST_ROUTES: JSON.stringify({ "ops.tyms.ai": "MCP_HOST_ROUTE_1" }),
     MCP_HOST_ROUTE_1: recorder(seen),
   });
 
   it("reach a same-zone server through its service binding", async () => {
     vi.stubGlobal("fetch", async () => { throw new Error("platform fetch must not be used"); });
     const seen: string[] = [];
-    await withClient(env(seen), account, "https://acme.organization.tyms.ai/w/company/mcp",
+    await withClient(env(seen), account, "https://acme.ops.tyms.ai/w/company/mcp",
       client => client.callTool("search", {}), { retryOnExpiry: false }).catch(() => undefined);
-    expect(seen).toEqual(["https://acme.organization.tyms.ai/w/company/mcp"]);
+    expect(seen).toEqual(["https://acme.ops.tyms.ai/w/company/mcp"]);
   });
 
   it("yield to a caller's own fetchImpl", async () => {
     const seen: string[] = [], own: string[] = [];
-    await withClient(env(seen), account, "https://acme.organization.tyms.ai/w/company/mcp",
+    await withClient(env(seen), account, "https://acme.ops.tyms.ai/w/company/mcp",
       client => client.callTool("search", {}),
       { retryOnExpiry: false, fetchImpl: recorder(own).fetch as typeof fetch }).catch(() => undefined);
     expect(seen).toEqual([]);
-    expect(own).toEqual(["https://acme.organization.tyms.ai/w/company/mcp"]);
+    expect(own).toEqual(["https://acme.ops.tyms.ai/w/company/mcp"]);
   });
 });
